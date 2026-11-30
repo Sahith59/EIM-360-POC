@@ -111,7 +111,7 @@ export async function cases(view, q) {
   $("#tc-all").onchange = e => { shown().forEach(c => e.target.checked ? SEL.add(c.caseId) : SEL.delete(c.caseId)); paint(); };
   // menus
   $$("[data-menu]").forEach(b => b.onclick = e => { e.stopPropagation(); const m = $("#" + b.dataset.menu); const open = m.hidden; $$(".menu").forEach(x => x.hidden = true); m.hidden = !open; if (open) (m.querySelector("button,a") || {}).focus?.(); });
-  document.addEventListener("click", closeMenus);
+  if (!window.__tcMenus) { window.__tcMenus = 1; document.addEventListener("click", closeMenus); document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenus(); }); }
   $$("[data-import]").forEach(b => b.onclick = () => { closeMenus(); importWizard(b.dataset.import, meta, () => cases(view)); });
   $("#tc-new").onclick = () => editor(null, meta, c => { FLASH = new Set([c.caseId]); cases(view); });
   $("#tc-ddl").onclick = e => { e.preventDefault(); modal("Where the test cases are stored", `<div class="card-body tc-ddl">

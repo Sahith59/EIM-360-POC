@@ -59,6 +59,9 @@ npm test                  # runs the 127-case suite (starts its own isolated app
 
 Then open **http://localhost:4360/#/qa/runs** to see the run.
 
+## Azure DevOps (optional)
+Test Case Catalog > Import > Azure DevOps Test Plans pulls test cases from a test plan, a suite (with its child suites) or every Test Case work item in a project, using the REST API (api-version 7.1). Type the organization, project and a Personal Access Token (scopes: Test Management Read, Work Items Read) in the dialog, where the token stays in server memory only, or set `ADO_ORG`, `ADO_PROJECT` and `ADO_PAT` in `.env`. Without an account, choose **Sample project**: a built-in plan with the same API response shapes. The same dialog loads a user story by id so Gemini can draft test cases from its acceptance criteria.
+
 ## Database (SQLite) and what the AI can see
 
 - **System of record:** the app writes every change through to a SQLite database (Node's built-in `node:sqlite`, no install) in one transaction before it answers. Tables: `interfaces`, `incidents`, `swat_kb` (SCD2 versions), `resolution_execution`, `incident_task_event`. The file is `data/eim360.sqlite` for `npm start` (re-created from fictional seed data at each start); each test worker uses its own file. Open it with any SQLite client (for example `sqlite3 data/eim360.sqlite ".tables"`).
@@ -129,7 +132,9 @@ Never paste the key into chat, code or a commit.
 - **Failure triage** for each failure: a classification (product defect, test-script problem or environment), root cause, affected code, evidence, next steps, a suggested fix and a draft defect report you can copy or download. For a renamed control it also gives a *locator repair suggestion*: it finds the matching control on the live page and proposes the corrected test line, which a person then applies. Each field shows its source (Rules, Analyst note or LLM)
 - **Test Case Catalog**: all 127 test cases with their client references, each mapped to its automated test
 - **Manual Timing**: a stopwatch a tester uses to time manual execution
-- **Manual vs AI**: the measured AI run time against manual time, plus weekly and nightly projections to the ~300-case inventory. Manual time is a 10-minute-per-case planning estimate (as in the business case) until testers record real timings
+- **AI vs Manual: cost & time** (`#/qa/value`): the cost and time dashboard. It starts from the newest AI-driven run with 20+ cases (tokens, cost and time per case as measured) and scales it: number of test cases (30 to 1,000), how often the regression runs, Gemini 3.5 Flash or 2.5 Flash prices, measured or conservative token cost, tester and engineer rates. It shows one cycle side by side, cost per year, break-even, a token and cost projection table (30, 100, 250, 500, 1,000 cases; CSV download) and the cost of every measured case.
+- **Test Case Catalog** (`#/qa/cases`): the test cases live in a database table (`test_cases` + `test_case_versions` in `data/qa-catalog.sqlite`, seeded from `tests/catalog.json`; BigQuery DDL shown in the app). Add and edit cases (every save is a new version with who/when/why), retire or restore them, review a case with Gemini and apply its suggested version, import from Excel/CSV (client workbook layout or one row per case), from Azure DevOps Test Plans (live with a PAT, or a built-in sample project) with a deep link back to each work item, or draft cases from a requirement / user story with Gemini (saved as Draft until approved). Export to Excel (flat or client layout) or CSV. Select cases and **Run with AI** to start the AI agent from the app; a progress panel follows the run. The AI agent and the scripted suite read the same table.
+- **Run comparison** (was "Manual vs AI"): the measured AI run time against manual time, plus weekly and nightly projections to the ~300-case inventory. Manual time is a 10-minute-per-case planning estimate (as in the business case) until testers record real timings
 
 ## Test suites
 
