@@ -4,13 +4,16 @@ import * as inc from "./views/incidents.js";
 import * as ops from "./views/operations.js";
 import * as tr from "./views/trace.js";
 import * as qa from "./views/qa.js";
+import * as cat from "./views/catalog.js";
+import * as val from "./views/value.js";
+import { resumeJobs } from "./jobs.js";
 
 const NAV = [
   ["General", [["Home", "#/home", "house"], ["JobHub", "#/jobhub", "briefcase"]]],
   ["Incidents", [["Incident Dashboard", "#/dashboard", "bar-chart-3"], ["Incident Management", "#/incidents", "wrench"], ["Incident Resolution Hub", "#/resolution-hub", "git-branch"], ["Reporting", "#/reporting", "folder-open"]]],
   ["Interface Management", [["Interfaces List", "#/interfaces", "network"], ["Interface Knowledge Base", "#/kb", "book-open"]]],
   ["IFG Governance", [["IFG Reports", "#/ifg", "line-chart"]]],
-  ["Quality Engineering", [["AI Test Runs", "#/qa/runs", "flask-conical", "POC"], ["Test Case Catalog", "#/qa/cases", "list-checks"], ["Manual Timing", "#/qa/timing", "timer"], ["Manual vs AI", "#/qa/compare", "scale"]]],
+  ["Quality Engineering", [["AI vs Manual: cost & time", "#/qa/value", "gauge"], ["AI Test Runs", "#/qa/runs", "flask-conical", "POC"], ["Test Case Catalog", "#/qa/cases", "list-checks"], ["Manual Timing", "#/qa/timing", "timer"], ["Run comparison", "#/qa/compare", "scale"]]],
   ["Administration", [["Site Management", "#/site", "settings"], ["Data Explorer", "#/data", "server"]]],
 ];
 
@@ -19,7 +22,7 @@ const ROUTES = [
   [/^#\/interfaces$/, ops.interfaces], [/^#\/interfaces\/edit\/(\w+)$/, ops.interfaceEdit], [/^#\/data(?:\?.*)?$/, ops.data], [/^#\/kb$/, ops.kb], [/^#\/ifg$/, ops.ifg], [/^#\/site$/, ops.site],
   [/^#\/incidents(?:\?.*)?$/, inc.list], [/^#\/incidents\/(edit|view)\/(INCTSK\d+)$/, inc.detail], [/^#\/resolution-hub$/, inc.hub],
   [/^#\/qa\/runs$/, qa.runs], [/^#\/qa\/runs\/([\w-]+)(?:\?.*)?$/, qa.run], [/^#\/qa\/runs\/([\w-]+)\/(\d+)$/, qa.test], [/^#\/qa\/runs\/([\w-]+)\/(\d+)\/trace$/, tr.trace],
-  [/^#\/qa\/cases$/, qa.cases], [/^#\/qa\/timing$/, qa.timing], [/^#\/qa\/compare(\?.*)?$/, qa.compare],
+  [/^#\/qa\/cases(\?.*)?$/, cat.cases], [/^#\/qa\/value(\?.*)?$/, val.value], [/^#\/qa\/timing$/, qa.timing], [/^#\/qa\/compare(\?.*)?$/, qa.compare],
 ];
 
 function renderNav() {
@@ -66,4 +69,5 @@ async function route() {
   window.addEventListener("hashchange", route);
   window.addEventListener("storage", e => { if (e.key === "eim.role") location.reload(); }); // keep tabs on the same role
   route();
+  resumeJobs();
 })();

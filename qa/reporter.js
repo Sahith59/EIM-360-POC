@@ -20,7 +20,7 @@ class EimReporter {
   onTestEnd(test, result) { this.results.push({ test, result }); }
 
   async onEnd(full) {
-    const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, "tests", "catalog.json"), "utf8"));
+    const catalog = require("./catalog-store").all({ includeRetired: true });
     const build = await fetchBuild();
     const tests = [];
     let idx = 0;

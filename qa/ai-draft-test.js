@@ -15,7 +15,7 @@ const read = p => fs.readFileSync(path.join(ROOT, p), "utf8");
   const cfg = llm.config();
   if (!ids.length) { console.log("Usage: npm run ai:draft -- <caseId> [caseId ...]   e.g. npm run ai:draft -- REG-012"); process.exit(1); }
   if (!cfg.ready) { console.error(`No LLM available: ${cfg.reason}. Copy .env.example to .env and add your key.`); process.exit(1); }
-  const catalog = JSON.parse(read("tests/catalog.json"));
+  const catalog = require("./catalog-store").all({ includeRetired: true });
   const system = `You are a senior SDET writing Playwright tests (JavaScript, CommonJS) for EIM 360, an incident-management web app.
 Use only the helpers shown. A test file must:
 - start with: const { test, expect } = require("../fixtures"); const { review, pick } = require("../lib/review"); and any flows it needs from require("../lib/flows")

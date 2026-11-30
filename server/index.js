@@ -32,6 +32,8 @@ let S = seed();
 // ---- SQLite system of record (node:sqlite is built into Node 22+) ----
 process.removeAllListeners("warning"); process.on("warning", w => { if (w.name !== "ExperimentalWarning") console.warn(w); });
 const DBM = require("./db");
+const QA = require("./qa-routes");
+const CATALOG = require("../qa/catalog-store");
 const DB_FILE = process.env.DB_FILE || (PORT === 4360 ? path.join(DATA, "eim360.sqlite") : path.join(require("os").tmpdir(), `eim360-${PORT}.sqlite`));
 const db = DBM.open(DB_FILE);
 DBM.sync(db, S);
@@ -144,7 +146,7 @@ function loadRun(id) {
 }
 
 // ---------------- http ----------------
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".png": "image/png", ".json": "application/json", ".svg": "image/svg+xml", ".webm": "video/webm", ".zip": "application/zip", ".jpg": "image/jpeg", ".jpeg": "image/jpeg" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".png": "image/png", ".json": "application/json", ".svg": "image/svg+xml", ".webm": "video/webm", ".zip": "application/zip", ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ".jpg": "image/jpeg", ".jpeg": "image/jpeg" };
 const send = (res, code, body, type = "application/json") => { if (res.mutating && code < 400) DBM.sync(db, S); res.writeHead(code, { "Content-Type": type, "Cache-Control": "no-store" }); res.end(type === "application/json" ? JSON.stringify(body) : body); };
 const readBody = req => new Promise(ok => { let d = ""; req.on("data", c => d += c); req.on("end", () => { try { ok(d ? JSON.parse(d) : {}); } catch { ok({}); } }); });
 function serveFile(res, base, rel) {
@@ -399,11 +401,11 @@ const server = http.createServer(async (req, res) => {
       ids.forEach(c => { all[`${r.id}/${c}`] = rec; });
       writeJson(path.join(DATA, "rca-reviews.json"), all); return send(res, 200, rec);
     }
-    if (p === "/api/qa/catalog") return send(res, 200, readJson(path.join(ROOT, "tests", "catalog.json"), []));
+    if (/^\/api\/qa\/(catalog|ado|agent-jobs|value)(\/|$)/.test(p) && await QA.handle(req, res, p, { role, user: USER_NAMES[role], send, deny })) return;
     if (p === "/api/qa/approvals" && req.method === "POST") {
       if (role === "Manager") return deny();
       const b = await readBody(req); const all = readJson(path.join(DATA, "test-approvals.json"), {});
-      if (!readJson(path.join(ROOT, "tests", "catalog.json"), []).some(c => c.caseId === b.caseId) || !["Approved", "Changes requested"].includes(b.decision)) return send(res, 422, { error: "Unknown test case or decision." });
+      if (!CATALOG.get(String(b.caseId || "")) || !["Approved", "Changes requested"].includes(b.decision)) return send(res, 422, { error: "Unknown test case or decision." });
       all[b.caseId] = { decision: b.decision, by: USER_NAMES[role], at: new Date().toISOString(), note: String(b.note || "").slice(0, 300) };
       writeJson(path.join(DATA, "test-approvals.json"), all); return send(res, 200, all[b.caseId]);
     }
@@ -415,7 +417,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "DELETE") { writeJson(f, all.filter(x => x.id !== b.id)); return send(res, 200, { ok: true }); }
       if (req.method !== "POST") return send(res, 405, { error: "Method not allowed" });
       const seconds = Math.round(Number(b.seconds));
-      if (!readJson(path.join(ROOT, "tests", "catalog.json"), []).some(c => c.caseId === b.caseId) || typeof b.seconds !== "number" || !(b.seconds >= 1 && seconds <= 8 * 3600)) return send(res, 422, { error: "A known test case and a time between 1 second and 8 hours are required." });
+      if (!CATALOG.get(String(b.caseId || "")) || typeof b.seconds !== "number" || !(b.seconds >= 1 && seconds <= 8 * 3600)) return send(res, 422, { error: "A known test case and a time between 1 second and 8 hours are required." });
       const rec = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), caseId: b.caseId, tester: String(b.tester || "").slice(0, 80), seconds, result: ["Pass", "Fail", "Blocked"].includes(b.result) ? b.result : "Pass", at: new Date().toISOString() };
       all.push(rec); writeJson(f, all); return send(res, 200, rec);
     }

@@ -2,17 +2,17 @@
 // deciding test data, every action, the resolution steps and the checks. There is no scripted test code per case.
 // Which cases: AGENT_CASES = "must" (default: the 30 Incident Management "Must Do" cases), "all", a suite name,
 // or a comma-separated list of case ids (e.g. MST-13,MST-24).
-const fs = require("fs");
-const path = require("path");
 const { test } = require("../fixtures");
 const agent = require("../../qa/agent/agent");
 
-const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "catalog.json"), "utf8"));
+// cases come from the catalog store (table test_cases), so cases added, edited or imported in the app run as they are now
+const store = require("../../qa/catalog-store");
 const sel = (process.env.AGENT_CASES || "must").trim();
-const cases = sel === "all" ? catalog
-  : sel.toLowerCase() === "must" ? catalog.filter(c => c.caseId.startsWith("MST-"))
-  : /,|^[A-Z]+-\d+$/.test(sel) ? catalog.filter(c => sel.split(",").map(s => s.trim()).includes(c.caseId))
-  : catalog.filter(c => (c.suite || "").toLowerCase() === sel.toLowerCase());
+const ids = /,|^[A-Z]+(-[A-Z]+)?-\d+$/.test(sel) ? sel.split(",").map(s => s.trim()) : null;
+const cases = ids ? store.runnable(ids).sort((a, b) => ids.indexOf(a.caseId) - ids.indexOf(b.caseId))
+  : sel === "all" ? store.runnable()
+  : sel.toLowerCase() === "must" ? store.runnable().filter(c => c.caseId.startsWith("MST-"))
+  : store.runnable().filter(c => (c.suite || "").toLowerCase() === sel.toLowerCase());
 
 test.describe("AI agent", () => {
   for (const c of cases) test(`${c.caseId} ${c.title}`, async ({ page, app, step }, testInfo) => {
