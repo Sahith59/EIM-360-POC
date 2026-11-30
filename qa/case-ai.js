@@ -7,7 +7,8 @@ const path = require("path");
 const llm = require("./llm");
 const GUIDE = fs.readFileSync(path.join(__dirname, "agent", "app-guide.md"), "utf8");
 
-const SYSTEM = "You are a senior QA lead for the EIM 360 incident management application. You write and review manual test cases that a person or an AI test agent can execute step by step. Use the exact screen, field, button and table names from the application guide. Be concrete and brief. Answer with one JSON object only.";
+const RULES = "Never invent incident numbers, people's names or other specific data values that are not in the guide: describe test data by its properties (for example \"an open incident with an AI prediction and no Knowledge Base recipe\"), and say \"choose an engineer in Worked By\" rather than naming one. Values the tester must type (such as a resolution step text) may be given exactly.";
+const SYSTEM = "You are a senior QA lead for the EIM 360 incident management application. You write and review manual test cases that a person or an AI test agent can execute step by step. Use the exact screen, field, button and table names from the application guide. Be concrete and brief. " + RULES + " Answer with one JSON object only.";
 const caseText = c => [`Title: ${c.title}`, `Suite: ${c.suite || "-"} · Area: ${c.area || "-"} · Priority: ${c.priority || "-"} · Role: ${c.role || "SWAT"}`, `Preconditions: ${c.preconditions || "(none)"}`, `Steps:\n${(c.steps || []).map((s, i) => `${i + 1}. ${s}`).join("\n")}`, `Expected result: ${c.expected || "(none)"}`].join("\n");
 
 async function review(c) {
