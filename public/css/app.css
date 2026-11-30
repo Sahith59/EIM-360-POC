@@ -464,7 +464,7 @@ section[id^="tr-"] { scroll-margin-top: 70px; }
   .vd-scenario { grid-template-columns: 1fr; } .vd-more-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .tc-sources { grid-template-columns: repeat(3, minmax(0, 1fr)); } .vd-lane { grid-template-columns: 130px minmax(0, 1fr) 120px 100px; }
 }
-@media (max-width: 1000px) { .vd-charts, .g2 { grid-template-columns: 1fr; } .g4 { grid-template-columns: 1fr 1fr; } .vd-scenario { position: static; grid-template-columns: 1fr; } .vd-lane { grid-template-columns: 1fr 1fr; } .vd-lane .vd-track { grid-column: 1 / -1; order: 3; } .ed-grid, .ado-grid { grid-template-columns: 1fr 1fr; } .job { left: 20px; } }
+@media (max-width: 1000px) { .vd-charts, .g2 { grid-template-columns: 1fr; } .g4 { grid-template-columns: 1fr 1fr; } .vd-scenario { position: static; grid-template-columns: 1fr; } .vd-lane { grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 18px; } .vd-lane .vd-track { grid-column: 1 / -1; grid-row: 2; } .ed-grid, .ado-grid { grid-template-columns: 1fr 1fr; } .job { left: 20px; } }
 @media print {
   .vd-scenario { position: static; box-shadow: none; } .vd-tools, .vd-presets, .vd-more, .job, .tc-selbar { display: none !important; }
   .vd-assume { break-inside: avoid; } .card { break-inside: avoid; }
