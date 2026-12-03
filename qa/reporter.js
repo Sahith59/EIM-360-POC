@@ -104,7 +104,7 @@ class EimReporter {
     console.log(`\nEIM 360 AI test agent · ${this.id}: ${totals.passed} passed, ${totals.failed} failed (triaged), ${totals.review} in review · ${(run.durationMs / 1000).toFixed(1)}s`);
     if (ai.agent) console.log(`AI agent (${ai.agent.provider} ${ai.agent.model}): ${ai.agent.cases} cases · ${ai.agent.verdicts.pass} pass / ${ai.agent.verdicts.fail} fail / ${ai.agent.verdicts.inconclusive} inconclusive · ${ai.agent.calls} model calls · ${ai.agent.actions} browser actions · ${ai.agent.queries} SQL checks · ${ai.agent.costUsd != null ? "$" + ai.agent.costUsd.toFixed(4) : "cost n/a"} · avg ${(ai.agent.avgCaseMs / 1000).toFixed(1)} s per case`);
     if (ai.triage.failures) console.log(`AI triage: ${ai.triage.llmAnalysed}/${ai.triage.failures} failures analysed by ${ai.triage.model || "rules only"}${ai.triage.costUsd != null && ai.triage.llmAnalysed ? ` · $${ai.triage.costUsd.toFixed(4)}` : ""}${ai.triage.llmErrors.length ? ` · ${ai.triage.llmErrors.length} LLM error(s): ${ai.triage.llmErrors[0]}` : ""}`);
-    console.log(`Open http://localhost:4360/#/qa/runs/${this.id}  ·  npm run metrics for a summary`);
+    console.log(`Open http://localhost:${process.env.APP_PORT || 4380}/#/qa/runs/${this.id}  ·  npm run metrics for a summary`);
   }
 }
 
