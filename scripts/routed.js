@@ -18,7 +18,8 @@ const sel = (process.argv[2] || "MST").trim();
 const pad = n => String(n).padStart(2, "0");
 const d = new Date();
 const base = process.env.QA_RUN_ID || `run-routed-${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}-${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
-const grep = sel === "all" ? null : sel.includes(",") || /-\d+$/.test(sel) ? sel.split(",").map(s => `^${s.trim()} `).join("|") : `^${sel}-`;
+// Playwright matches --grep against the full title ("Client · Must Do › MST-13 Verify ..."), so no ^ anchor
+const grep = sel === "all" ? null : sel.includes(",") || /-\d+$/.test(sel) ? sel.split(",").map(s => `\\b${s.trim()} `).join("|") : `\\b${sel}-\\d+ `;
 const npx = process.platform === "win32" ? "npx.cmd" : "npx";
 const run = (args, env) => spawnSync(npx, args, { stdio: "inherit", cwd: ROOT, env: { ...process.env, ...env } });
 
